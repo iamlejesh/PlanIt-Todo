@@ -44,7 +44,7 @@ if not DEBUG:
 # Session Management - Step 69
 
 # Automatically expire sessions after 30 minutes of inactivity
-SESSION_COOKIE_AGE = 1800
+SESSION_COOKIE_AGE = 6048000
 
 # Expire the session when the browser closes
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
