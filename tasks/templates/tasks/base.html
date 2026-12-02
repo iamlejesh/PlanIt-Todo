@@ -1,3 +1,4 @@
+
 {% load static planit_ui %}<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -5,7 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="PlanIt — plan, prioritise and finish your tasks.">
+
+    <!-- PWA metadata -->
+    <meta name="theme-color" content="#5b5bd6">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="PlanIt">
+
     <title>{% block title %}PlanIt{% endblock %} · PlanIt</title>
+
+    <!-- PWA manifest and icons -->
+    <link rel="manifest" href="{% static 'tasks/manifest.webmanifest' %}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'tasks/icons/icon-192.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'tasks/icons/icon-192.png' %}">
 
     <script>
         /* Apply saved theme and sidebar state before first paint (no flash). */
@@ -55,5 +69,20 @@
 
     <script src="{% static 'tasks/js/app.js' %}" defer></script>
     {% block scripts %}{% endblock %}
+
+    <!-- Register the PWA service worker -->
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("{% url 'service_worker' %}")
+                    .then(function (registration) {
+                        console.log("PlanIt service worker registered:", registration.scope);
+                    })
+                    .catch(function (error) {
+                        console.error("PlanIt service worker registration failed:", error);
+                    });
+            });
+        }
+    </script>
 </body>
 </html>
