@@ -47,7 +47,7 @@ if not DEBUG:
 SESSION_COOKIE_AGE = 1800
 
 # Expire the session when the browser closes
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 # Refresh session expiry on every request
 SESSION_SAVE_EVERY_REQUEST = True
