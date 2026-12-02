@@ -3,7 +3,7 @@ const CACHE_NAME = "planit-static-v1";
 
 // Activate the new service worker immediately.
 self.addEventListener("install", (event) => {
-    self.skipWaiting();
+    event.waitUntil(self.skipWaiting());
 });
 
 // Remove older PlanIt caches and take control of the website.
@@ -83,7 +83,6 @@ function offlinePage() {
 self.addEventListener("fetch", (event) => {
     const request = event.request;
 
-    // Only handle GET requests from this website.
     if (request.method !== "GET") {
         return;
     }
@@ -94,7 +93,7 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    // Website pages are never cached.
+    // Never cache website pages or private user data.
     if (request.mode === "navigate") {
         event.respondWith(
             fetch(request).catch(() => offlinePage())
@@ -105,21 +104,17 @@ self.addEventListener("fetch", (event) => {
     // Cache only static files.
     if (url.pathname.startsWith("/static/")) {
         event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    if (response.ok && response.type === "basic") {
-                        const responseToCache = response.clone();
+            (async () => {
+                try {
+                    const response = await fetch(request);
 
-                        event.waitUntil(
-                            caches.open(CACHE_NAME).then((cache) => {
-                                return cache.put(request, responseToCache);
-                            })
-                        );
+                    if (response.ok && response.type === "basic") {
+                        const cache = await caches.open(CACHE_NAME);
+                        await cache.put(request, response.clone());
                     }
 
                     return response;
-                })
-                .catch(async () => {
+                } catch (error) {
                     const cachedResponse = await caches.match(request);
 
                     if (cachedResponse) {
@@ -132,7 +127,8 @@ self.addEventListener("fetch", (event) => {
                             "Content-Type": "text/plain; charset=utf-8"
                         }
                     });
-                })
+                }
+            })()
         );
     }
 });
