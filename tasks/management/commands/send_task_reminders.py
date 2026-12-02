@@ -35,10 +35,18 @@ def send_reminder_email(task, reminder_type):
             'Please review and complete your task.\n\nPlanIt-Todo'
         )
 
+    # Remove accidental whitespace or newline characters from settings.
+    api_key = (settings.BREVO_API_KEY or '').strip()
+    sender_email = (settings.BREVO_SENDER_EMAIL or '').strip()
+
+    if not api_key or not sender_email:
+        print('Email failed: Brevo API key or sender email is missing.')
+        return False
+
     payload = {
         'sender': {
             'name': 'PlanIt-Todo',
-            'email': settings.BREVO_SENDER_EMAIL,
+            'email': sender_email,
         },
         'to': [{'email': user_email}],
         'subject': subject,
@@ -49,7 +57,7 @@ def send_reminder_email(task, reminder_type):
         'https://api.brevo.com/v3/smtp/email',
         data=json.dumps(payload).encode('utf-8'),
         headers={
-            'api-key': settings.BREVO_API_KEY,
+            'api-key': api_key,
             'Content-Type': 'application/json',
             'Accept': 'application/json',
         },
@@ -59,7 +67,7 @@ def send_reminder_email(task, reminder_type):
     try:
         with urlopen(request, timeout=15):
             return True
-    except (HTTPError, URLError, TimeoutError) as error:
+    except (HTTPError, URLError, TimeoutError, ValueError) as error:
         print(f'Email failed for task {task.id}: {error}')
         return False
 
@@ -91,7 +99,6 @@ class Command(BaseCommand):
 
         # Upcoming deadline reminders
         for task in upcoming_tasks:
-
             preferences, created = NotificationPreference.objects.get_or_create(
                 user=task.user
             )
@@ -106,7 +113,6 @@ class Command(BaseCommand):
 
         # Overdue task reminders
         for task in overdue_tasks:
-
             preferences, created = NotificationPreference.objects.get_or_create(
                 user=task.user
             )
